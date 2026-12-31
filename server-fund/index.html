@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The $2,462 Server Fund</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: #0d1117; color: #e6edf3; padding: 24px 16px 48px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .sub { color: #8b949e; margin-bottom: 24px; font-size: .95rem; }
+  .big { font-size: 3rem; font-weight: 700; }
+  .big span { color: #8b949e; font-size: 1.4rem; font-weight: 400; }
+  .bar { height: 26px; background: #21262d; border-radius: 13px; overflow: hidden; margin: 14px 0 8px; }
+  .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1f6feb, #3fb950);
+          border-radius: 13px; transition: width .8s ease; }
+  .meta { display: flex; justify-content: space-between; color: #8b949e; font-size: .9rem; margin-bottom: 28px; }
+  h2 { font-size: 1.05rem; margin: 26px 0 10px; border-bottom: 1px solid #21262d; padding-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  td, th { padding: 6px 4px; text-align: left; }
+  td.price, th.price { text-align: right; white-space: nowrap; }
+  tr.total td { border-top: 1px solid #30363d; font-weight: 700; }
+  ul { list-style: none; }
+  ul li { padding: 5px 0; color: #c9d1d9; font-size: .92rem; }
+  ul li .amt { float: right; color: #3fb950; font-weight: 600; }
+  .empty { color: #8b949e; font-style: italic; font-size: .92rem; }
+  .counts { color: #8b949e; font-size: .88rem; line-height: 1.5; }
+  footer { margin-top: 36px; color: #6e7681; font-size: .8rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🖥️ The $2,462 Server Fund</h1>
+  <p class="sub">The build gets bought with money Fung <em>earns</em> — not out of regular funds.</p>
+
+  <div class="big" id="earned">$0 <span>of $2,462</span></div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="meta"><span id="pct">0% there</span><span id="left">$2,462 to go</span></div>
+
+  <h2>💰 Earnings log</h2>
+  <ul id="entries"></ul>
+  <p class="empty" id="noentries">Nothing banked yet — the first dollar starts the bar moving.</p>
+
+  <h2>🧾 What counts</h2>
+  <p class="counts">Tales from the Dog Bed revenue · TikTok Shop affiliate income (both accounts) ·
+  Boxers Approved Finds Shopify revenue · Robinhood fun-money gains · any other side money.</p>
+
+  <h2>🔧 The build it buys</h2>
+  <table>
+    <tr><td>ZOTAC RTX 3090 24GB</td><td class="price">$799.99</td></tr>
+    <tr><td>Intel Core i7-12700K</td><td class="price">$275.99</td></tr>
+    <tr><td>MSI PRO B760-P WiFi DDR4</td><td class="price">$185.99</td></tr>
+    <tr><td>64GB DDR4 RAM</td><td class="price">$630.00</td></tr>
+    <tr><td>Corsair RM1000e 1000W PSU</td><td class="price">$139.99</td></tr>
+    <tr><td>Fractal Define 7 case</td><td class="price">$194.99</td></tr>
+    <tr><td>Samsung 990 1TB NVMe</td><td class="price">$189.99</td></tr>
+    <tr><td>Peerless Assassin 120 SE cooler</td><td class="price">$44.99</td></tr>
+    <tr class="total"><td>Stage-1 total</td><td class="price">≈ $2,462</td></tr>
+  </table>
+
+  <footer id="updated">Tracked by Wally 🐾</footer>
+</div>
+<script>
+fetch('progress.json')
+  .then(r => r.json())
+  .then(d => {
+    const total = d.entries.reduce((s, e) => s + e.amount, 0);
+    const pct = Math.min(100, (total / d.target) * 100);
+    const fmt = n => '$' + n.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+    document.getElementById('earned').innerHTML = fmt(total) + ' <span>of ' + fmt(d.target) + '</span>';
+    document.getElementById('fill').style.width = pct + '%';
+    document.getElementById('pct').textContent = pct.toFixed(1) + '% there';
+    document.getElementById('left').textContent = fmt(Math.max(0, d.target - total)) + ' to go';
+    const ul = document.getElementById('entries');
+    if (d.entries.length) {
+      document.getElementById('noentries').style.display = 'none';
+      d.entries.slice().reverse().forEach(e => {
+        const li = document.createElement('li');
+        li.innerHTML = e.date + ' — ' + e.label + '<span class="amt">' + fmt(e.amount) + '</span>';
+        ul.appendChild(li);
+      });
+    }
+    if (d.updated) document.getElementById('updated').textContent = 'Last updated ' + d.updated + ' · Tracked by Wally 🐾';
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
